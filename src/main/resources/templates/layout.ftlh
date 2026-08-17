@@ -18,7 +18,6 @@
         <form action="/logout" method="post" style="display:inline">
             <button>Logout</button>
         </form>
-        <p>Instanz: <b>${instanceName!"?"}</b></p>
     </footer>
 
     <script>

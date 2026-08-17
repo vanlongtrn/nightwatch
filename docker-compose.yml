@@ -4,7 +4,6 @@ volumes:
 
 include:
   - webapp/webapp.docker-compose.yml
-  - caddy/caddy.docker-compose.yml
   - postgres/postgres.docker-compose.yml
   - postgres/pgadmin.docker-compose.yml
   - mailpit/mailpit.docker-compose.yml

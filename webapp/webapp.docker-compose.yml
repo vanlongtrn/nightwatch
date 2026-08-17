@@ -1,33 +1,13 @@
 services:
-  movienighta:
+  backend:
     build:
       context: ..
       dockerfile: Dockerfile
     image: movienight-app
-    expose:
-      - "10069"
+    # Port direkt auf den Host, kein Loadbalancer mehr davor.
+    ports:
+      - "10069:10069"
     environment:
-      INSTANCE_NAME: A
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PW}
-      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_MAIL_HOST: mailpit
-      SPRING_MAIL_PORT: 1025
-    depends_on:
-      postgres:
-        condition: service_healthy
-
-  movienightb:
-    build:
-      context: ..
-      dockerfile: Dockerfile
-    image: movienight-app
-    expose:
-      - "10069"
-    environment:
-      INSTANCE_NAME: B
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PW}

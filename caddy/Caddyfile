@@ -1,5 +1,0 @@
-:80 {
-	reverse_proxy movienighta:10069 movienightb:10069 {
-		lb_policy round_robin
-	}
-}
