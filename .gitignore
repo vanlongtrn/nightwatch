@@ -1,0 +1,36 @@
+# Build Outputs
+build/
+*.jar
+*.war
+
+# Gradle
+.gradle/
+gradlew.bat
+
+# IntelliJ
+.idea/
+*.iml
+*.mv.db
+
+# PeerTube Docker Volumes (zu groß!)
+peertube/docker-volume/
+
+# Datenbank
+*.db
+
+# Secrets / Umgebungsdateien (NIE committen)
+.env
+*.env
+!*.env.example
+
+# macOS
+.DS_Store
+
+# VS Code
+.vscode/
+
+# Node / React (frontend)
+node_modules/
+dist/
+frontend/build/
+npm-debug.log*

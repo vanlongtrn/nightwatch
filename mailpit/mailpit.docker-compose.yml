@@ -1,0 +1,10 @@
+services:
+  mailpit:
+    image: axllent/mailpit:latest
+    # 1025 = SMTP (nur intern, dorthin schickt die App die Mails)
+    # 8025 = Weboberflaeche zum Ansehen der Mails
+    # Auf dem Hochschul-Server (nur Port 10069) das ports-Mapping auskommentieren.
+    ports:
+      - "8025:8025"
+    expose:
+      - "1025"
