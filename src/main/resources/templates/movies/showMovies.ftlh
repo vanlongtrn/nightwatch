@@ -16,10 +16,9 @@
             </form>
         </p>
     <#else>
-        <p>Noch keine Filme vorhanden. Über „Film suchen" welche hinzufügen.</p>
+        <p>Noch keine Filme vorhanden.</p>
     </#list>
 
-    <a href="/movies/search"><button>Film suchen</button></a>
     <a href="/"><button>Zurück</button></a>
 
 </@base.layout>

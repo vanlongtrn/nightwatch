@@ -15,6 +15,5 @@
     </#list>
 
     <a href="/movienights/add"><button>Filmabend planen</button></a>
-    <a href="/movies/search"><button>Film suchen</button></a>
 
 </@base.layout>

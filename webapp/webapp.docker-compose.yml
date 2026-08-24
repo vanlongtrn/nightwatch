@@ -4,7 +4,6 @@ services:
       context: ..
       dockerfile: Dockerfile
     image: movienight-app
-    # Port direkt auf den Host, kein Loadbalancer mehr davor.
     ports:
       - "10069:10069"
     environment:
