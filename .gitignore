@@ -21,7 +21,7 @@ peertube/docker-volume/
 # Secrets / Umgebungsdateien (NIE committen)
 .env
 *.env
-!*.env.example
+!.env.dev
 
 # macOS
 .DS_Store
