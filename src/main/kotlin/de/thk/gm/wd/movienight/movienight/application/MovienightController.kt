@@ -58,7 +58,7 @@ class MovienightController (
         }
         val movienight = movienightRestController.createMovienight(movienightDto)
         // Eingeloggten Nutzer als Ersteller setzen
-        movienight.user = userService.getByUsername(principal.name)
+        movienight.host = userService.getByUsername(principal.name)
         movienightService.save(movienight)
         if (movienightDto.movieId != null) {
             movieRestController.assignMovieToMovienight(movienight.id, movienightDto.movieId!!)
@@ -114,7 +114,7 @@ class MovienightController (
 
     // Nur der Ersteller darf bearbeiten/löschen -> sonst 403
     private fun checkOwner(movienight: Movienight, principal: Principal) {
-        if (movienight.user?.username != principal.name) {
+        if (movienight.host?.username != principal.name) {
             throw ResponseStatusException(HttpStatus.FORBIDDEN, "Nur der Ersteller darf diesen Filmabend bearbeiten")
         }
     }

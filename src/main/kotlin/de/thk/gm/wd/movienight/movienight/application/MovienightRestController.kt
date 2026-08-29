@@ -76,7 +76,7 @@ class MovienightRestController(val movienightService: MovienightService) {
 
     // Nur der Ersteller darf bearbeiten/löschen -> sonst 403
     private fun checkOwner(movienight: Movienight, principal: Principal) {
-        if (movienight.user?.username != principal.name) {
+        if (movienight.host?.username != principal.name) {
             throw ResponseStatusException(HttpStatus.FORBIDDEN, "Nur der Ersteller darf diesen Filmabend ändern")
         }
     }

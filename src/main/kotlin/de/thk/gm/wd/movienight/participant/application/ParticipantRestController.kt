@@ -120,7 +120,7 @@ class ParticipantRestController(val participantService: ParticipantService) {
     ) {
         val participant = participantService.getByMovienightAndId(movienightId, participantId)
             ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
-        val isCreator = participant.movienight?.user?.username == principal.name
+        val isCreator = participant.movienight?.host?.username == principal.name
         val isSelf = participant.user?.username == principal.name
         if (!isCreator && !isSelf) {
             throw ResponseStatusException(HttpStatus.FORBIDDEN, "Keine Berechtigung zum Entfernen")
