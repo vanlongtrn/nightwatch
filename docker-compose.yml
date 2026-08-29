@@ -7,3 +7,4 @@ include:
   - postgres/postgres.docker-compose.yml
   - postgres/pgadmin.docker-compose.yml
   - mailpit/mailpit.docker-compose.yml
+  - peertube/docker-compose.yml

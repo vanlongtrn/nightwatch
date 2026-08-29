@@ -1,22 +1,21 @@
 services:
-
   peertube:
     image: chocobozzz/peertube:production
     env_file:
       - .env
     ports:
-      - "1935:1935"
+      - "1935:1935" #RTMP-Livestreaming
       - "9000:9000"
     volumes:
       - ./docker-volume/data:/data
       - ./docker-volume/config:/config
     depends_on:
-      - postgres
-      - redis
-      - postfix
+      - peertube-postgres
+      - peertube-redis
+      - peertube-postfix
     restart: "always"
 
-  postgres:
+  peertube-postgres:
     image: postgres:17-alpine
     env_file:
       - .env
@@ -24,13 +23,13 @@ services:
       - ./docker-volume/db:/var/lib/postgresql/data
     restart: "always"
 
-  redis:
+  peertube-redis:
     image: redis:8-alpine
     volumes:
       - ./docker-volume/redis:/data
     restart: "always"
 
-  postfix:
+  peertube-postfix:
     image: mwader/postfix-relay
     env_file:
       - .env
