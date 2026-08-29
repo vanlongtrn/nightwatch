@@ -1,65 +1,52 @@
 package de.thk.gm.wd.movienight.config
 
-import de.thk.gm.wd.movienight.user.application.LoginSuccessHandler
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.config.annotation.web.invoke
+import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.SecurityFilterChain
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 
 @EnableWebSecurity
 @Configuration
-class SecurityConfig(private val loginSuccessHandler: LoginSuccessHandler) {
+class SecurityConfig(private val jwtFilter: JwtAuthenticationFilter) {
 
     @Bean
     fun filterChain(http: HttpSecurity): SecurityFilterChain {
         http {
-            csrf { disable() } //Schutz mit Token
+            csrf { disable() }
+            // Stateless: keine Sessions, jeder Request bringt sein eigenes JWT mit.
+            sessionManagement {
+                sessionCreationPolicy = SessionCreationPolicy.STATELESS
+            }
             authorizeHttpRequests {
-                // Nur eingeloggte Nutzer duerfen Filmabende anlegen/bearbeiten/löschen
-                authorize("/movienights/add", hasAuthority("ROLE_USER"))
-                authorize("/movienights/*/edit", hasAuthority("ROLE_USER"))
+                // Auth-Endpoints (Register/Login) sind frei
+                authorize("/api/v1/auth/**", permitAll)
 
-                // Nur eingeloggte Nutzer duerfen Filme als Abstimmungs-Kandidaten hinzufuegen
-                authorize(HttpMethod.POST, "/movienights/*/movie-options", hasAuthority("ROLE_USER"))
+                // Actuator / Swagger sind lesbar
+                authorize("/actuator/**", permitAll)
+                authorize("/swagger-ui/**", permitAll)
+                authorize("/v3/api-docs/**", permitAll)
 
-                // Nur eingeloggte Nutzer duerfen abstimmen -> sichert den WebSocket-Handshake /vote ab
-                authorize("/vote", hasAuthority("ROLE_USER"))
-
-                // Nur eingeloggte Nutzer duerfen einen Film fuer Benachrichtigungen abonnieren
-                authorize(HttpMethod.POST, "/movies/*/subscribe", hasAuthority("ROLE_USER"))
-
-                // Nur eingeloggte Nutzer duerfen Teilnehmer hinzufügen/entfernen
-                authorize("/movienights/*/participants/add", hasAuthority("ROLE_USER"))
-                authorize(HttpMethod.POST, "/movienights/*/participants/*/remove", hasAuthority("ROLE_USER"))
-
-                // Löschen eines Filmabends
-                authorize(HttpMethod.POST, "/movienights/*", hasAuthority("ROLE_USER"))
-
-                // Nur der Admin darf das Admin-Dashboard sehen
-                authorize("/admin/**", hasAuthority("ROLE_ADMIN"))
-
-                // Ajax-Aufrufe an die REST-API (PUT/PATCH/DELETE) nur fuer eingeloggte Nutzer.
-                // Die Besitzpruefung passiert zusaetzlich im jeweiligen REST-Controller.
+                // Schreibzugriffe auf die REST-API brauchen ein gueltiges JWT
+                authorize(HttpMethod.POST, "/api/v1/**", hasAuthority("ROLE_USER"))
                 authorize(HttpMethod.PUT, "/api/v1/**", hasAuthority("ROLE_USER"))
                 authorize(HttpMethod.PATCH, "/api/v1/**", hasAuthority("ROLE_USER"))
                 authorize(HttpMethod.DELETE, "/api/v1/**", hasAuthority("ROLE_USER"))
 
-                // Startseite, Details ansehen, Filme, GET auf die REST-API ist frei
+                // Admin-Bereich
+                authorize("/admin/**", hasAuthority("ROLE_ADMIN"))
+
+                // GET auf REST-API und die noch vorhandenen FreeMarker-Seiten
+                // (bis der React-Umbau abgeschlossen ist) sind frei zugaenglich.
                 authorize(anyRequest, permitAll)
             }
-            formLogin { // /login
-                permitAll()
-                authenticationSuccessHandler = loginSuccessHandler
-            }
-            logout { // /logout
-                permitAll()
-            }
-            httpBasic { }
+            addFilterBefore<UsernamePasswordAuthenticationFilter>(jwtFilter)
         }
         return http.build()
     }
