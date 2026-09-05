@@ -31,19 +31,19 @@ class SecurityConfig(private val jwtFilter: JwtAuthenticationFilter) {
                 // Actuator / Swagger sind lesbar
                 authorize("/actuator/**", permitAll)
                 authorize("/swagger-ui/**", permitAll)
+                authorize("/swagger-ui.html", permitAll)
                 authorize("/v3/api-docs/**", permitAll)
 
-                // Schreibzugriffe auf die REST-API brauchen ein gueltiges JWT
-                authorize(HttpMethod.POST, "/api/v1/**", hasAuthority("ROLE_USER"))
-                authorize(HttpMethod.PUT, "/api/v1/**", hasAuthority("ROLE_USER"))
-                authorize(HttpMethod.PATCH, "/api/v1/**", hasAuthority("ROLE_USER"))
-                authorize(HttpMethod.DELETE, "/api/v1/**", hasAuthority("ROLE_USER"))
+                // Alle REST-Endpoints (auch GETs) brauchen ein gueltiges JWT.
+                // Ausnahmen: /api/v1/auth/** (siehe oben) und /api/v1/activity (Feed ist oeffentlich lesbar).
+                authorize(HttpMethod.GET, "/api/v1/activity", permitAll)
+                authorize("/api/v1/**", hasAuthority("ROLE_USER"))
 
                 // Admin-Bereich
                 authorize("/admin/**", hasAuthority("ROLE_ADMIN"))
 
-                // GET auf REST-API und die noch vorhandenen FreeMarker-Seiten
-                // (bis der React-Umbau abgeschlossen ist) sind frei zugaenglich.
+                // Alles andere (Landing-Page, FreeMarker-Reste) bleibt offen,
+                // bis der React-Umbau abgeschlossen ist.
                 authorize(anyRequest, permitAll)
             }
             addFilterBefore<UsernamePasswordAuthenticationFilter>(jwtFilter)

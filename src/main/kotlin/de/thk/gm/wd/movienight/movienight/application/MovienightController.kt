@@ -56,10 +56,7 @@ class MovienightController (
             redirectAttributes.addFlashAttribute("errors", validationErrors.toMap(bindingResult))
             return "redirect:/movienights/add"
         }
-        val movienight = movienightRestController.createMovienight(movienightDto)
-        // Eingeloggten Nutzer als Ersteller setzen
-        movienight.host = userService.getByUsername(principal.name)
-        movienightService.save(movienight)
+        val movienight = movienightRestController.createMovienight(movienightDto, principal)
         if (movienightDto.movieId != null) {
             movieRestController.assignMovieToMovienight(movienight.id, movienightDto.movieId!!)
         }

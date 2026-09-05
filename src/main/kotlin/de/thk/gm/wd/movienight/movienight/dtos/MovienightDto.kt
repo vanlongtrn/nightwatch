@@ -28,4 +28,10 @@ class MovienightDto {
 
     // Optional: kein Film ausgewählt ist erlaubt
     var movieId: UUID? = null
+
+    // Privater Modus: nur eingeladene / genehmigte Teilnehmer sehen den Filmabend.
+    var isPrivate: Boolean = false
+
+    // Referenz auf ein PeerTube-Video (Frontend spielt dessen HLS-URL ab).
+    var peerTubeVideoId: String? = null
 }

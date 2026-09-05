@@ -21,17 +21,28 @@ import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1",produces = [MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE])
-class MovienightRestController(val movienightService: MovienightService) {
+class MovienightRestController(
+    val movienightService: MovienightService,
+    val userService: de.thk.gm.wd.movienight.user.application.UserService,
+) {
 
-    // Movienight erstellen (@Valid prüft die Eingaben -> bei Fehlern 400 über den ValidationExceptionHandler)
+    // Movienight erstellen. Der Host wird aus dem JWT-Principal gelesen.
     @PostMapping("/movienights")
     @ResponseStatus(HttpStatus.CREATED)
-    fun createMovienight(@Valid movienightDto: MovienightDto): Movienight {
+    fun createMovienight(
+        @Valid @RequestBody movienightDto: MovienightDto,
+        principal: Principal,
+    ): Movienight {
+        val host = userService.getByUsername(principal.name)
+            ?: throw ResponseStatusException(HttpStatus.UNAUTHORIZED)
         val movienight = Movienight()
         movienight.name = movienightDto.name
         movienight.date = movienightDto.date!!
         movienight.location = movienightDto.location
         movienight.information = movienightDto.information
+        movienight.isPrivate = movienightDto.isPrivate
+        movienight.peerTubeVideoId = movienightDto.peerTubeVideoId
+        movienight.host = host
         return movienightService.save(movienight)
     }
 
@@ -62,6 +73,8 @@ class MovienightRestController(val movienightService: MovienightService) {
         updated.date = movienightDto.date!!
         updated.location = movienightDto.location
         updated.information = movienightDto.information
+        updated.isPrivate = movienightDto.isPrivate
+        updated.peerTubeVideoId = movienightDto.peerTubeVideoId
         movienightService.update(id, updated)
     }
 
