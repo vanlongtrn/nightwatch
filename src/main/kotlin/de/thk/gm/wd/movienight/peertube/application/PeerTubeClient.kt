@@ -3,10 +3,12 @@ package de.thk.gm.wd.movienight.peertube.application
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.MediaType
+import org.springframework.http.client.JdkClientHttpRequestFactory
 import org.springframework.stereotype.Service
 import org.springframework.util.LinkedMultiValueMap
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
+import java.net.http.HttpClient
 
 @Service
 class PeerTubeClient(
@@ -15,7 +17,12 @@ class PeerTubeClient(
     @Value("\${peertube.password}") private val password: String,
 ) {
     private val log = LoggerFactory.getLogger(PeerTubeClient::class.java)
-    private val http: RestClient = RestClient.builder().baseUrl(baseUrl).build()
+    private val http: RestClient = RestClient.builder()
+        .baseUrl(baseUrl)
+        .requestFactory(JdkClientHttpRequestFactory(
+            HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()
+        ))
+        .build()
 
     @Volatile private var cachedClient: OAuthClient? = null
     @Volatile private var cachedToken: OAuthToken? = null
