@@ -7,23 +7,16 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
 
-/**
- * Proxy zur lokalen PeerTube-Instanz.
- * Bindet den `PeerTubeClient` aus Schritt 12 an, hier erstmal nur Skeleton mit 501.
- */
 @RestController
 @RequestMapping("/api/v1/peertube")
-class PeerTubeController {
+class PeerTubeController(private val peerTubeClient: PeerTubeClient) {
 
     @GetMapping("/videos")
-    fun videos(): Any = throw ResponseStatusException(
-        HttpStatus.NOT_IMPLEMENTED,
-        "Wird in Schritt 12 mit PeerTubeClient verbunden"
-    )
+    fun videos(): List<VideoSummary> = peerTubeClient.listVideos()
 
-    @GetMapping("/videos/{id}")
-    fun video(@PathVariable id: String): Any = throw ResponseStatusException(
-        HttpStatus.NOT_IMPLEMENTED,
-        "Wird in Schritt 12 mit PeerTubeClient verbunden"
-    )
+    @GetMapping("/videos/{idOrUuid}")
+    fun video(@PathVariable idOrUuid: String): VideoSummary {
+        return peerTubeClient.getVideo(idOrUuid)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Video nicht gefunden")
+    }
 }
