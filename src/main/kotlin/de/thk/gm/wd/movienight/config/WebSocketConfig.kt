@@ -16,9 +16,7 @@ class WebSocketConfig(
     private val voteService: VoteService,
 ) : WebSocketConfigurer {
     override fun registerWebSocketHandlers(registry: WebSocketHandlerRegistry) {
-        // Chat: pro Filmabend ein Raum (?id=...)
         registry.addHandler(ChatHandler(chatMessageService), "/rooms").setAllowedOrigins("*")
-        // Voting: pro Filmabend ein Raum (?id=...)
         registry.addHandler(VoteHandler(voteService), "/vote").setAllowedOrigins("*")
     }
 }

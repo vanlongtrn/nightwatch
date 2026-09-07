@@ -34,6 +34,9 @@ class SecurityConfig(private val jwtFilter: JwtAuthenticationFilter) {
                 authorize("/swagger-ui.html", permitAll)
                 authorize("/v3/api-docs/**", permitAll)
 
+                // STOMP-Handshake laeuft ueber HTTP-Upgrade, Auth via JWT im CONNECT-Frame
+                authorize("/ws/**", permitAll)
+
                 // Alle REST-Endpoints (auch GETs) brauchen ein gueltiges JWT.
                 // Ausnahmen: /api/v1/auth/** (siehe oben) und /api/v1/activity (Feed ist oeffentlich lesbar).
                 authorize(HttpMethod.GET, "/api/v1/activity", permitAll)
