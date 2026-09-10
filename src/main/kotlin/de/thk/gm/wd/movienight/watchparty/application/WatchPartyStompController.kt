@@ -1,65 +1,58 @@
 package de.thk.gm.wd.movienight.watchparty.application
 
 import de.thk.gm.wd.movienight.movienight.application.MovienightService
+import org.slf4j.LoggerFactory
 import org.springframework.messaging.handler.annotation.DestinationVariable
 import org.springframework.messaging.handler.annotation.MessageMapping
 import org.springframework.messaging.handler.annotation.Payload
-import org.springframework.messaging.handler.annotation.SendTo
-import org.springframework.messaging.simp.annotation.SendToUser
+import org.springframework.messaging.simp.SimpMessagingTemplate
 import org.springframework.stereotype.Controller
 import java.security.Principal
 import java.time.Instant
 import java.util.UUID
 
 @Controller
-class WatchPartyStompController(private val movienightService: MovienightService) {
+class WatchPartyStompController(
+    private val movienightService: MovienightService,
+    private val messagingTemplate: SimpMessagingTemplate,
+) {
+    private val log = LoggerFactory.getLogger(WatchPartyStompController::class.java)
 
     @MessageMapping("/watchparty/{id}/play")
-    @SendTo("/topic/watchparty/{id}")
-    fun onPlay(
-        @DestinationVariable id: UUID,
-        @Payload payload: PlaybackPayload,
-        principal: Principal?,
-    ): PlaybackEvent {
+    fun onPlay(@DestinationVariable id: UUID, @Payload payload: PlaybackPayload, principal: Principal) {
         requireHost(id, principal)
-        return PlaybackEvent("PLAY", payload.positionSeconds, principal?.name, Instant.now().toEpochMilli())
+        broadcast(id, "PLAY", payload.positionSeconds, principal)
     }
 
     @MessageMapping("/watchparty/{id}/pause")
-    @SendTo("/topic/watchparty/{id}")
-    fun onPause(
-        @DestinationVariable id: UUID,
-        @Payload payload: PlaybackPayload,
-        principal: Principal?,
-    ): PlaybackEvent {
+    fun onPause(@DestinationVariable id: UUID, @Payload payload: PlaybackPayload, principal: Principal) {
         requireHost(id, principal)
-        return PlaybackEvent("PAUSE", payload.positionSeconds, principal?.name, Instant.now().toEpochMilli())
+        broadcast(id, "PAUSE", payload.positionSeconds, principal)
     }
 
     @MessageMapping("/watchparty/{id}/seek")
-    @SendTo("/topic/watchparty/{id}")
-    fun onSeek(
-        @DestinationVariable id: UUID,
-        @Payload payload: PlaybackPayload,
-        principal: Principal?,
-    ): PlaybackEvent {
+    fun onSeek(@DestinationVariable id: UUID, @Payload payload: PlaybackPayload, principal: Principal) {
         requireHost(id, principal)
-        return PlaybackEvent("SEEK", payload.positionSeconds, principal?.name, Instant.now().toEpochMilli())
+        broadcast(id, "SEEK", payload.positionSeconds, principal)
     }
 
     @MessageMapping("/watchparty/{id}/join")
-    @SendTo("/topic/watchparty/{id}")
-    fun onJoin(@DestinationVariable id: UUID, principal: Principal?): PlaybackEvent =
-        PlaybackEvent("JOIN", null, principal?.name, Instant.now().toEpochMilli())
+    fun onJoin(@DestinationVariable id: UUID, principal: Principal) =
+        broadcast(id, "JOIN", null, principal)
 
     @MessageMapping("/watchparty/{id}/leave")
-    @SendTo("/topic/watchparty/{id}")
-    fun onLeave(@DestinationVariable id: UUID, principal: Principal?): PlaybackEvent =
-        PlaybackEvent("LEAVE", null, principal?.name, Instant.now().toEpochMilli())
+    fun onLeave(@DestinationVariable id: UUID, principal: Principal) =
+        broadcast(id, "LEAVE", null, principal)
 
-    private fun requireHost(id: UUID, principal: Principal?) {
+    private fun broadcast(id: UUID, type: String, positionSeconds: Double?, principal: Principal) {
+        val event = PlaybackEvent(type, positionSeconds, principal.name, Instant.now().toEpochMilli())
+        log.info("WatchParty broadcast: {} von {} an /topic/watchparty/{}", type, principal.name, id)
+        messagingTemplate.convertAndSend("/topic/watchparty/$id", event)
+    }
+
+    private fun requireHost(id: UUID, principal: Principal) {
         val movienight = movienightService.getById(id) ?: throw IllegalArgumentException("Movienight nicht gefunden")
-        if (movienight.host?.username != principal?.name) {
+        if (movienight.host?.username != principal.name) {
             throw IllegalStateException("Nur der Host darf steuern")
         }
     }

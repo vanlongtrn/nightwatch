@@ -1,6 +1,7 @@
 package de.thk.gm.wd.movienight.movienight.domain
 
 import com.fasterxml.jackson.annotation.JsonIgnore
+import com.fasterxml.jackson.annotation.JsonProperty
 import de.thk.gm.wd.movienight.movie.domain.Movie
 import de.thk.gm.wd.movienight.user.domain.User
 import jakarta.persistence.Entity
@@ -39,6 +40,10 @@ class Movienight {
     @ManyToOne
     @JsonIgnore
     var host: User? = null
+
+    val hostUsername: String?
+        @JsonProperty("hostUsername")
+        get() = host?.username
 
     override fun toString(): String {
         return "Movienights(id = $id,\n" +

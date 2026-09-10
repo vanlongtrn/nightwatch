@@ -1,5 +1,6 @@
 package de.thk.gm.wd.movienight.user.domain
 
+import com.fasterxml.jackson.annotation.JsonIgnore
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
@@ -16,9 +17,12 @@ class User {
     // (z.B. wenn beide Instanzen beim Start gleichzeitig den Admin anlegen wollen)
     @Column(unique = true)
     var username: String = ""
+
+    @JsonIgnore
     var password: String = ""
+
     var role: Role = Role.USER
 
-    // Fuer E-Mail-Benachrichtigungen
+    @JsonIgnore
     var email: String = ""
 }

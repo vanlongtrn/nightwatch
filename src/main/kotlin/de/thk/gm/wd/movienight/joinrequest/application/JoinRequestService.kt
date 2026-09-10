@@ -26,6 +26,9 @@ class JoinRequestService(private val repository: JoinRequestRepository) {
     fun pendingFor(movienightId: UUID): List<JoinRequest> =
         repository.findByMovienightIdAndStatus(movienightId, RequestStatus.PENDING)
 
+    fun acceptedFor(movienightId: UUID): List<JoinRequest> =
+        repository.findByMovienightIdAndStatus(movienightId, RequestStatus.ACCEPTED)
+
     fun updateStatus(request: JoinRequest, status: RequestStatus): JoinRequest {
         request.status = status
         return repository.save(request)

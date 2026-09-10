@@ -46,6 +46,19 @@ class JoinRequestController(
         return joinRequestService.pendingFor(movienightId)
     }
 
+    // Alle Teilnehmer (Host + akzeptierte JoinRequests). Sichtbar fuer jeden Eingeloggten.
+    @GetMapping("/movienights/{movienightId}/participants")
+    fun participants(@PathVariable movienightId: UUID): List<Participant> {
+        val movienight = movienightService.getById(movienightId)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
+        val host = movienight.host?.username?.let { Participant(it, true) }
+        val accepted = joinRequestService.acceptedFor(movienightId)
+            .mapNotNull { it.user?.username?.let { name -> Participant(name, false) } }
+        return listOfNotNull(host) + accepted
+    }
+
+    data class Participant(val username: String, val isHost: Boolean)
+
     // Host akzeptiert eine Anfrage.
     @PutMapping("/join-requests/{id}/accept")
     fun accept(@PathVariable id: UUID, principal: Principal): JoinRequest =
