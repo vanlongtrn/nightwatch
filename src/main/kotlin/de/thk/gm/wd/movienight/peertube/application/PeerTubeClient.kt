@@ -15,14 +15,25 @@ class PeerTubeClient(
     @Value("\${peertube.base-url}") private val baseUrl: String,
     @Value("\${peertube.username}") private val username: String,
     @Value("\${peertube.password}") private val password: String,
+    // Im Docker verbindet sich das Backend zu peertube:9000, PeerTube erwartet aber den
+    // Host localhost:9000. Ist diese Property gesetzt, ueberschreiben wir den Host-Header.
+    @Value("\${peertube.host-header:}") private val hostHeader: String,
 ) {
     private val log = LoggerFactory.getLogger(PeerTubeClient::class.java)
-    private val http: RestClient = RestClient.builder()
-        .baseUrl(baseUrl)
-        .requestFactory(JdkClientHttpRequestFactory(
-            HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()
-        ))
-        .build()
+    private val http: RestClient = run {
+        val builder = RestClient.builder()
+            .baseUrl(baseUrl)
+            .requestFactory(JdkClientHttpRequestFactory(
+                HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()
+            ))
+        if (hostHeader.isNotBlank()) {
+            builder.requestInterceptor { request, body, execution ->
+                request.headers.set("Host", hostHeader)
+                execution.execute(request, body)
+            }
+        }
+        builder.build()
+    }
 
     @Volatile private var cachedClient: OAuthClient? = null
     @Volatile private var cachedToken: OAuthToken? = null

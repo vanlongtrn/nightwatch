@@ -1,0 +1,10 @@
+.git
+.gradle
+build
+.idea
+.vscode
+frontend/node_modules
+frontend/dist
+peertube/docker-volume
+postgres-data
+*.md

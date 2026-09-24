@@ -37,10 +37,11 @@ class SecurityConfig(private val jwtFilter: JwtAuthenticationFilter) {
                 // STOMP-Handshake laeuft ueber HTTP-Upgrade, Auth via JWT im CONNECT-Frame
                 authorize("/ws/**", permitAll)
 
-                // Alle REST-Endpoints (auch GETs) brauchen ein gueltiges JWT.
-                // Ausnahmen: /api/v1/auth/** (siehe oben) und /api/v1/activity (Feed ist oeffentlich lesbar).
-                authorize(HttpMethod.GET, "/api/v1/activity", permitAll)
-                authorize("/api/v1/**", hasAuthority("ROLE_USER"))
+                // Admin-API nur fuer Admins (muss VOR der allgemeinen Regel stehen).
+                authorize("/api/v1/admin/**", hasAuthority("ROLE_ADMIN"))
+
+                // Alle uebrigen REST-Endpoints: eingeloggter User ODER Admin.
+                authorize("/api/v1/**", hasAnyAuthority("ROLE_USER", "ROLE_ADMIN"))
 
                 // Admin-Bereich
                 authorize("/admin/**", hasAuthority("ROLE_ADMIN"))

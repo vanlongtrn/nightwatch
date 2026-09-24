@@ -8,4 +8,6 @@ interface JoinRequestRepository : JpaRepository<JoinRequest, UUID> {
     fun findByMovienightIdAndStatus(movienightId: UUID, status: RequestStatus): List<JoinRequest>
 
     fun findByUserIdAndMovienightId(userId: UUID, movienightId: UUID): JoinRequest?
+
+    fun findByMovienightId(movienightId: UUID): List<JoinRequest>
 }

@@ -24,6 +24,7 @@ import java.util.UUID
 class MovienightRestController(
     val movienightService: MovienightService,
     val userService: de.thk.gm.wd.movienight.user.application.UserService,
+    val pushService: de.thk.gm.wd.movienight.push.PushService,
 ) {
 
     // Movienight erstellen. Der Host wird aus dem JWT-Principal gelesen.
@@ -43,7 +44,9 @@ class MovienightRestController(
         movienight.isPrivate = movienightDto.isPrivate
         movienight.peerTubeVideoId = movienightDto.peerTubeVideoId
         movienight.host = host
-        return movienightService.save(movienight)
+        val saved = movienightService.save(movienight)
+        pushService.notify(host.username, "Du hast den Filmabend \"${saved.name}\" erstellt")
+        return saved
     }
 
     // Alle Movienights abrufen
@@ -87,10 +90,10 @@ class MovienightRestController(
         movienightService.delete(id)
     }
 
-    // Nur der Ersteller darf bearbeiten/löschen -> sonst 403
+    // Nur der Ersteller ODER ein Admin darf bearbeiten/loeschen -> sonst 403
     private fun checkOwner(movienight: Movienight, principal: Principal) {
-        if (movienight.host?.username != principal.name) {
-            throw ResponseStatusException(HttpStatus.FORBIDDEN, "Nur der Ersteller darf diesen Filmabend ändern")
+        if (movienight.host?.username != principal.name && !userService.isAdmin(principal.name)) {
+            throw ResponseStatusException(HttpStatus.FORBIDDEN, "Nur der Ersteller oder ein Admin darf diesen Filmabend ändern")
         }
     }
 }

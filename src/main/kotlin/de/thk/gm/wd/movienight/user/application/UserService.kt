@@ -1,5 +1,6 @@
 package de.thk.gm.wd.movienight.user.application
 
+import de.thk.gm.wd.movienight.user.domain.Role
 import de.thk.gm.wd.movienight.user.domain.User
 import de.thk.gm.wd.movienight.user.domain.UserRepository
 import org.springframework.security.core.userdetails.UserDetails
@@ -25,6 +26,12 @@ class UserService(
 
     fun getAll(): List<User> {
         return userRepository.findAll().toList()
+    }
+
+    fun isAdmin(username: String): Boolean = getByUsername(username)?.role == Role.ADMIN
+
+    fun deleteByUsername(username: String) {
+        getByUsername(username)?.let { userRepository.delete(it) }
     }
 
     // Wird von Spring Security beim Login aufgerufen

@@ -1,27 +1,24 @@
 package de.thk.gm.wd.movienight.movienight.application
 
+import de.thk.gm.wd.movienight.chat.domain.ChatMessageRepository
+import de.thk.gm.wd.movienight.joinrequest.domain.JoinRequestRepository
 import de.thk.gm.wd.movienight.movienight.domain.Movienight
 import de.thk.gm.wd.movienight.movienight.domain.MovienightRepository
-import de.thk.gm.wd.movienight.participant.domain.ParticipantRepository
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
 @Service
 class MovienightService(
     val movienightRepository: MovienightRepository,
-    val participantRepository: ParticipantRepository,
+    val joinRequestRepository: JoinRequestRepository,
+    val chatMessageRepository: ChatMessageRepository,
 ) {
-    fun getAll(): List<Movienight> {
-        return movienightRepository.findAll().toList()
-    }
+    fun getAll(): List<Movienight> = movienightRepository.findAll().toList()
 
-    fun getById(id: UUID): Movienight? {
-        return movienightRepository.findById(id).orElse(null)
-    }
+    fun getById(id: UUID): Movienight? = movienightRepository.findById(id).orElse(null)
 
-    fun save(movienight: Movienight): Movienight {
-        return movienightRepository.save(movienight)
-    }
+    fun save(movienight: Movienight): Movienight = movienightRepository.save(movienight)
 
     fun update(id: UUID, updated: Movienight): Movienight? {
         val existing = movienightRepository.findById(id).orElse(null) ?: return null
@@ -29,13 +26,16 @@ class MovienightService(
         existing.date = updated.date
         existing.location = updated.location
         existing.information = updated.information
+        existing.isPrivate = updated.isPrivate
+        existing.peerTubeVideoId = updated.peerTubeVideoId
         return movienightRepository.save(existing)
     }
 
+    // Vor dem Loeschen die abhaengigen Datensaetze entfernen (FK-Constraints).
+    @Transactional
     fun delete(id: UUID) {
-        val participants = participantRepository.findAllByMovienightId(id)
-        participants.forEach { it.movienight = null }
-        participantRepository.saveAll(participants)
+        joinRequestRepository.deleteAll(joinRequestRepository.findByMovienightId(id))
+        chatMessageRepository.deleteAll(chatMessageRepository.findByMovienightIdOrderByCreatedAt(id))
         movienightRepository.deleteById(id)
     }
 }

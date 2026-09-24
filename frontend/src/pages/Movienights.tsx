@@ -8,13 +8,26 @@ type Movienight = {
   date: string
   location: string
   isPrivate: boolean
+  peerTubeVideoId: string | null
 }
+
+type Video = { name: string; thumbnailUrl: string | null }
 
 export default function Movienights() {
   const [items, setItems] = useState<Movienight[]>([])
+  const [videos, setVideos] = useState<Record<string, Video>>({})
 
   useEffect(() => {
-    api.get<Movienight[]>('/movienights').then((r) => setItems(r.data)).catch(() => {})
+    api.get<Movienight[]>('/movienights').then((r) => {
+      setItems(r.data)
+      r.data.forEach((m) => {
+        if (m.peerTubeVideoId) {
+          api.get<Video>(`/peertube/videos/${m.peerTubeVideoId}`)
+            .then((v) => setVideos((prev) => ({ ...prev, [m.peerTubeVideoId!]: v.data })))
+            .catch(() => {})
+        }
+      })
+    }).catch(() => {})
   }, [])
 
   return (
@@ -25,16 +38,26 @@ export default function Movienights() {
       </div>
       {items.length === 0 && <div className="muted">Noch keine Filmabende.</div>}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
-        {items.map((m) => (
-          <Link key={m.id} to={`/movienights/${m.id}`} style={{ textDecoration: 'none' }}>
-            <div className="card stack" style={{ cursor: 'pointer' }}>
-              <h2>{m.name}</h2>
-              <div className="muted">{new Date(m.date).toLocaleString('de-DE')}</div>
-              <div className="muted">{m.location}</div>
-              {m.isPrivate && <span className="muted">Privat</span>}
-            </div>
-          </Link>
-        ))}
+        {items.map((m) => {
+          const video = m.peerTubeVideoId ? videos[m.peerTubeVideoId] : undefined
+          return (
+            <Link key={m.id} to={`/movienights/${m.id}`} style={{ textDecoration: 'none' }}>
+              <div className="card stack" style={{ cursor: 'pointer', padding: 0, overflow: 'hidden' }}>
+                {video?.thumbnailUrl && (
+                  <img src={video.thumbnailUrl} alt={video.name} style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover' }} />
+                )}
+                <div className="stack" style={{ padding: 16 }}>
+                  <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <h2 style={{ margin: 0 }}>{m.name}</h2>
+                    <span className={`badge${m.isPrivate ? '' : ' accent'}`}>{m.isPrivate ? 'Privat' : 'Öffentlich'}</span>
+                  </div>
+                  {video?.name && <div className="muted">🎬 {video.name}</div>}
+                  <div className="muted" style={{ fontSize: 13 }}>{new Date(m.date).toLocaleString('de-DE')} · {m.location}</div>
+                </div>
+              </div>
+            </Link>
+          )
+        })}
       </div>
     </div>
   )

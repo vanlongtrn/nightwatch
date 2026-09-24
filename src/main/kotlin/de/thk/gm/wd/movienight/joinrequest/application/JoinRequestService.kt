@@ -12,14 +12,23 @@ import java.util.UUID
 class JoinRequestService(private val repository: JoinRequestRepository) {
 
     fun request(movienight: Movienight, user: User): JoinRequest {
-        // Falls es schon eine Anfrage von dem User gibt: die geben wir zurueck.
         val existing = repository.findByUserIdAndMovienightId(user.id, movienight.id)
-        if (existing != null) return existing
+        if (existing != null) {
+            // Nach Ablehnung darf neu angefragt werden -> zurueck auf PENDING.
+            if (existing.status == RequestStatus.REJECTED) {
+                existing.status = RequestStatus.PENDING
+                return repository.save(existing)
+            }
+            return existing
+        }
         val jr = JoinRequest()
         jr.movienight = movienight
         jr.user = user
         return repository.save(jr)
     }
+
+    fun findMine(userId: UUID, movienightId: UUID): JoinRequest? =
+        repository.findByUserIdAndMovienightId(userId, movienightId)
 
     fun getById(id: UUID): JoinRequest? = repository.findById(id).orElse(null)
 

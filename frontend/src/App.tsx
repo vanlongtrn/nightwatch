@@ -9,11 +9,17 @@ import NewMovienight from './pages/NewMovienight'
 import MovienightDetail from './pages/MovienightDetail'
 import WatchParty from './pages/WatchParty'
 import EditMovienight from './pages/EditMovienight'
+import Admin from './pages/Admin'
 import type { ReactNode } from 'react'
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { token } = useAuth()
   return token ? <>{children}</> : <Navigate to="/login" replace />
+}
+
+function Home() {
+  const { token } = useAuth()
+  return token ? <Navigate to="/movienights" replace /> : <Landing />
 }
 
 export default function App() {
@@ -22,7 +28,7 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route element={<Layout />}>
-            <Route index element={<Landing />} />
+            <Route index element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/movienights" element={<RequireAuth><Movienights /></RequireAuth>} />
@@ -30,6 +36,7 @@ export default function App() {
             <Route path="/movienights/:id" element={<RequireAuth><MovienightDetail /></RequireAuth>} />
             <Route path="/watchparty/:id" element={<RequireAuth><WatchParty /></RequireAuth>} />
             <Route path="/movienights/:id/edit" element={<RequireAuth><EditMovienight /></RequireAuth>} />
+            <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
           </Route>
         </Routes>
       </AuthProvider>

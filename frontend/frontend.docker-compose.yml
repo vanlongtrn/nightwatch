@@ -1,0 +1,10 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: nightwatch-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend

@@ -5,9 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import de.thk.gm.wd.movienight.movie.domain.Movie
 import de.thk.gm.wd.movienight.user.domain.User
 import jakarta.persistence.Entity
-import jakarta.persistence.FetchType
 import jakarta.persistence.Id
-import jakarta.persistence.ManyToMany
 import jakarta.persistence.ManyToOne
 import java.time.LocalDateTime
 import java.util.UUID
@@ -31,9 +29,6 @@ class Movienight {
 
     @ManyToOne
     var movie: Movie? = null
-
-    @ManyToMany(fetch = FetchType.EAGER)
-    var movieOptions: MutableSet<Movie> = mutableSetOf()
 
     // Ersteller = Host des Filmabends. Steuert die WatchParty und
     // akzeptiert/lehnt JoinRequests ab.
