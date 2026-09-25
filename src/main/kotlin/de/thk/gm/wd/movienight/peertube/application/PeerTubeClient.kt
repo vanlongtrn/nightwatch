@@ -18,6 +18,9 @@ class PeerTubeClient(
     // Im Docker verbindet sich das Backend zu peertube:9000, PeerTube erwartet aber den
     // Host localhost:9000. Ist diese Property gesetzt, ueberschreiben wir den Host-Header.
     @Value("\${peertube.host-header:}") private val hostHeader: String,
+    // Oeffentliche URL, unter der der Browser PeerTube erreicht (Docker: localhost:9000,
+    // Dev: = base-url). Thumbnails/HLS werden darauf umgeschrieben.
+    @Value("\${peertube.public-url:\${peertube.base-url}}") private val publicUrl: String,
 ) {
     private val log = LoggerFactory.getLogger(PeerTubeClient::class.java)
     private val http: RestClient = run {
@@ -108,7 +111,10 @@ class PeerTubeClient(
         name = name,
         description = description,
         duration = duration,
-        thumbnailUrl = thumbnailPath?.let { "$baseUrl$it" },
-        hlsUrl = streamingPlaylists?.firstOrNull()?.playlistUrl,
+        thumbnailUrl = thumbnailPath?.let { "$publicUrl$it" },
+        hlsUrl = streamingPlaylists?.firstOrNull()?.playlistUrl?.let { toPublic(it) },
     )
+
+    // Interne Docker-Adresse (peertube:9000) auf die oeffentliche URL umschreiben, damit der Browser sie laden kann.
+    private fun toPublic(url: String): String = url.replace(baseUrl, publicUrl)
 }

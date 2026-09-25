@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
 import org.springframework.format.annotation.DateTimeFormat
 import java.time.LocalDateTime
-import java.util.UUID
 
 class MovienightDto {
     @NotBlank(message = "Titel darf nicht leer sein")
@@ -25,9 +24,6 @@ class MovienightDto {
 
     @Size(max = 200, message = "Infos dürfen höchstens 200 Zeichen lang sein")
     var information: String = ""
-
-    // Optional: kein Film ausgewählt ist erlaubt
-    var movieId: UUID? = null
 
     // Privater Modus: nur eingeladene / genehmigte Teilnehmer sehen den Filmabend.
     var isPrivate: Boolean = false

@@ -12,13 +12,12 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PW}
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_MAIL_HOST: mailpit
-      SPRING_MAIL_PORT: 1025
       # PeerTube: im Compose-Netz ueber den Service-Namen erreichbar.
       PEERTUBE_URL: http://peertube:9000
       PEERTUBE_USERNAME: root
       PEERTUBE_PASSWORD: ${PEERTUBE_PASSWORD}
       PEERTUBE_HOST_HEADER: localhost:9000
+      PEERTUBE_PUBLIC_URL: http://localhost:9000
       JWT_SECRET: ${JWT_SECRET:-ZGV2LWp3dC1zZWNyZXQtY2hhbmdlLW1lLWluLXByb2R1Y3Rpb24tZW52aXJvbm1lbnQ=}
     depends_on:
       postgres:
